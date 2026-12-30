@@ -282,7 +282,7 @@ export const CULTURAL_OBJECTS: CulturalObject[] = [
     spec: '36 支装 · 约 25 分钟/支 · 附黄铜插',
     story: '调香灵感取自冬日雨后的浙西竹林与雪松皮，前调清微草木，尾韵温润檀木。',
     notes: '前调：扁柏 / 露水 · 中调：雪松 / 艾草 · 尾调：白檀 / 琥珀',
-    image: IMG_PATHS.teaIncense,
+    image: IMG_PATHS.lifestyleObjects,
     statusLabel: '概念预览 · 暂未开放支付',
   },
   {
@@ -293,7 +293,7 @@ export const CULTURAL_OBJECTS: CulturalObject[] = [
     spec: '110ml · 手作窑变釉面',
     story: '为一个人安静喝茶而设计的适手弧度，温润厚壁，捧在掌心不烫手。',
     notes: '每只杯身釉色微有差异，保留手工拉坯的自然肌理',
-    image: IMG_PATHS.lifestyleObjects,
+    image: IMG_PATHS.teaIncense,
     statusLabel: '概念预览 · 暂未开放支付',
   },
   {
