@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #F7F4EE;
+  --bg-surface: #FDFBF7;
+  --bg-subtle: #EFEAE0;
+  --bg-hairline: rgba(31, 36, 33, 0.08);
+  --bg-hairline-strong: rgba(31, 36, 33, 0.14);
+
+  --ink-primary: #1F2421;
+  --ink-secondary: #5C635D;
+  --ink-muted: #8B9189;
+
+  --accent-moss: #3E5C4E;
+  --accent-moss-hover: #334C40;
+  --accent-moss-soft: #E4ECE7;
+  --accent-clay: #B37D5B;
+  --accent-clay-soft: #F3E9E2;
+  --accent-gold: #A68A56;
+  --accent-gold-soft: #F3EEE2;
+
+  --night-bg: #161C1B;
+  --night-surface: #1F2726;
+  --night-ink: #F1EDE4;
+  --night-muted: #9EA69E;
+  --night-line: rgba(241, 237, 228, 0.12);
+
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: hidden;
+  }
+
+  button, a, input, textarea, select {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
+}
+
+.editorial-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--bg-hairline);
+  border-radius: 20px;
+  box-shadow: 0 2px 16px -6px rgba(31, 36, 33, 0.06);
+}
+
+.editorial-card-soft {
+  background-color: var(--bg-subtle);
+  border: 1px solid rgba(31, 36, 33, 0.05);
+  border-radius: 20px;
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--bg-hairline);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--bg-hairline);
+}
+
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Soft organic animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.96;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes waveBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-orb-breathe {
+  animation: gentlePulse 6s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-wave-bar {
+  animation: waveBar 1.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Clean custom range input for player & mixer */
+input[type="range"].inner-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(241, 237, 228, 0.22);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].inner-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #F1EDE4;
+  border: 2px solid #3E5C4E;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].inner-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+input[type="range"].inner-slider-light {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(31, 36, 33, 0.14);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].inner-slider-light::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #3E5C4E;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-orb-breathe,
+  .animate-float-slow,
+  .animate-wave-bar {
+    animation: none;
+  }
+}
