@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Check, Leaf, ShieldCheck, X } from 'lucide-react';
 import {
   NON_MEDICAL_NOTICE,
@@ -36,6 +36,15 @@ export function OnboardingModal({
     initialPrefs.preferredSoundscape
   );
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onSkip();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onSkip]);
+
   if (!isOpen) return null;
 
   const toggleGoal = (goal: string) => {
@@ -59,7 +68,12 @@ export function OnboardingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#161C1B]/45 backdrop-blur-sm p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#161C1B]/45 backdrop-blur-sm p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="欢迎引导"
+    >
       <div className="w-full max-w-md bg-[#F7F4EE] rounded-[28px] border border-[rgba(31,36,33,0.1)] shadow-2xl overflow-hidden animate-fade-up">
         <div className="flex items-center justify-between px-6 pt-5 pb-2">
           <div className="flex items-center gap-2 text-[#3E5C4E]">

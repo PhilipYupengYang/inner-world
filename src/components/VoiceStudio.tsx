@@ -39,6 +39,7 @@ export function VoiceStudio({ consent, onUpdateConsent, onRevoke }: VoiceStudioP
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
+  const recordSecondsRef = useRef<number>(0);
 
   const allChecked =
     checks.selfOnly && checks.biometric && checks.noThirdParty && checks.revocable;
@@ -103,7 +104,7 @@ export function VoiceStudio({ consent, onUpdateConsent, onRevoke }: VoiceStudioP
               minute: '2-digit',
             }),
             mode: 'real-mic',
-            durationSec: Math.max(3, recordSeconds),
+            durationSec: Math.max(1, recordSecondsRef.current),
             status: 'calibrated',
             displayName: '我的本地原声',
           });
@@ -114,13 +115,17 @@ export function VoiceStudio({ consent, onUpdateConsent, onRevoke }: VoiceStudioP
       recorder.start();
       setRecording(true);
       setRecordSeconds(0);
+      recordSecondsRef.current = 0;
       timerRef.current = window.setInterval(() => {
         setRecordSeconds((s) => {
+          const next = s + 1;
+          recordSecondsRef.current = next;
           if (s >= 9) {
             stopRecordingInternal();
+            recordSecondsRef.current = 10;
             return 10;
           }
-          return s + 1;
+          return next;
         });
       }, 1000);
     } catch {
@@ -265,7 +270,9 @@ export function VoiceStudio({ consent, onUpdateConsent, onRevoke }: VoiceStudioP
               type="button"
               disabled={!allChecked || calibrating}
               onClick={() => void handleStartMic()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3E5C4E] hover:bg-[#334C40] disabled:bg-[#8B9189]/40 disabled:cursor-not-allowed text-[#F7F4EE] text-xs font-medium transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3E5C4E] hover:bg-[#334C40] disabled:bg-[#8B9189]/40 text-[#F7F4EE] text-xs font-medium transition-colors ${
+                !allChecked || calibrating ? 'cursor-not-allowed' : 'cursor-pointer'
+              }`}
             >
               <Mic className="w-4 h-4" />
               {allChecked ? '开始录制本人原声' : '请先勾选上方四项单独同意'}
@@ -285,7 +292,9 @@ export function VoiceStudio({ consent, onUpdateConsent, onRevoke }: VoiceStudioP
             type="button"
             disabled={!allChecked || recording || calibrating}
             onClick={handleUseDemoSample}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#EFEAE0] hover:bg-[#E5DFD2] disabled:opacity-45 disabled:cursor-not-allowed text-[#1F2421] text-xs transition-colors cursor-pointer"
+            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#EFEAE0] hover:bg-[#E5DFD2] disabled:opacity-45 text-[#1F2421] text-xs transition-colors ${
+              !allChecked || recording || calibrating ? 'cursor-not-allowed' : 'cursor-pointer'
+            }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#3E5C4E]" />
             使用演示声样体验

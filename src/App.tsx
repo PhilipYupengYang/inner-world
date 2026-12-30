@@ -21,6 +21,7 @@ import {
   loadNotes,
   loadPreferences,
   loadRsvps,
+  loadSavedRituals,
   loadVoiceConsent,
   loadWishlist,
   revokeVoiceConsent,
@@ -29,9 +30,11 @@ import {
   saveNotes,
   savePreferences,
   saveRsvps,
+  saveSavedRituals,
   saveVoiceConsent,
   saveWishlist,
 } from './services/storage';
+import { INITIAL_COPRESENCE_NOTES } from './data/contentLibrary';
 import { soundscapeEngine } from './audio/soundscapeEngine';
 import { speakCue, stopSpeaking } from './audio/voiceGuide';
 import { Navigation } from './components/Navigation';
@@ -60,7 +63,9 @@ export default function App() {
   const [rsvps, setRsvps] = useState<string[]>(() => loadRsvps());
   const [notes, setNotes] = useState<CoPresenceNote[]>(() => loadNotes());
   const [feedbacks, setFeedbacks] = useState<FeedbackEntry[]>(() => loadFeedbacks());
-  const [customSessions, setCustomSessions] = useState<RitualSession[]>([]);
+  const [customSessions, setCustomSessions] = useState<RitualSession[]>(() =>
+    loadSavedRituals()
+  );
   const [studioMood, setStudioMood] = useState<MoodKey | undefined>(undefined);
   const [showFeedback, setShowFeedback] = useState(false);
 
@@ -87,36 +92,48 @@ export default function App() {
   const [voiceEnabled, setVoiceEnabled] = useState(prefs.enableVoiceGuide);
   const lastSpokenCueRef = useRef<number>(-1);
 
+  // Track session completion outside the state updater (StrictMode-safe)
+  const completedSessionRef = useRef<string | null>(null);
+
   // Timer progression
   useEffect(() => {
     if (!currentSession || !isPlaying || isCompleted) return;
     const id = window.setInterval(() => {
-      setElapsedSeconds((prev) => {
-        const next = prev + 1;
-        if (next >= currentSession.durationSeconds) {
-          setIsPlaying(false);
-          setIsCompleted(true);
-          soundscapeEngine.playChime(0.65, 324);
-          stopSpeaking();
-          const rec: ListeningRecord = {
-            sessionId: currentSession.id,
-            title: currentSession.title,
-            category: currentSession.category,
-            durationMinutes: currentSession.durationMinutes,
-            completedAt: new Date().toLocaleTimeString('zh-CN', {
-              hour: '2-digit',
-              minute: '2-digit',
-            }),
-            isAIGenerated: currentSession.isAIGenerated,
-          };
-          setHistory(appendHistory(rec));
-          return currentSession.durationSeconds;
-        }
-        return next;
-      });
+      setElapsedSeconds((prev) =>
+        Math.min(prev + 1, currentSession.durationSeconds)
+      );
     }, 1000);
     return () => window.clearInterval(id);
   }, [currentSession, isPlaying, isCompleted]);
+
+  // Handle session completion side effects cleanly once per session play
+  useEffect(() => {
+    if (!currentSession || isCompleted) return;
+    if (elapsedSeconds < currentSession.durationSeconds) {
+      completedSessionRef.current = null;
+      return;
+    }
+    const completionKey = `${currentSession.id}-${currentSession.durationSeconds}`;
+    if (completedSessionRef.current === completionKey) return;
+    completedSessionRef.current = completionKey;
+
+    setIsPlaying(false);
+    setIsCompleted(true);
+    soundscapeEngine.playChime(0.65, 324);
+    stopSpeaking();
+    const rec: ListeningRecord = {
+      sessionId: currentSession.id,
+      title: currentSession.title,
+      category: currentSession.category,
+      durationMinutes: currentSession.durationMinutes,
+      completedAt: new Date().toLocaleTimeString('zh-CN', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      isAIGenerated: currentSession.isAIGenerated,
+    };
+    setHistory(appendHistory(rec));
+  }, [currentSession, elapsedSeconds, isCompleted]);
 
   // Optional Chinese TTS speaking cue on cue transition
   useEffect(() => {
@@ -197,11 +214,11 @@ export default function App() {
     [isPlaying]
   );
 
-  const handleSelectMood = (mood: MoodKey) => {
+  const handleSelectMood = (mood: MoodKey | undefined) => {
     const next: UserPreferences = {
       ...prefs,
       lastMood: mood,
-      lastMoodDate: new Date().toISOString().slice(0, 10),
+      lastMoodDate: mood ? new Date().toISOString().slice(0, 10) : undefined,
     };
     setPrefs(next);
     savePreferences(next);
@@ -289,6 +306,7 @@ export default function App() {
     setHistory([]);
     setWishlist([]);
     setRsvps([]);
+    setNotes(INITIAL_COPRESENCE_NOTES);
     setFeedbacks([]);
     setCustomSessions([]);
     showToast('已清空所有本地浏览器数据');
@@ -337,11 +355,17 @@ export default function App() {
           {activeTab === 'studio' && (
             <StudioView
               initialMood={studioMood ?? prefs.lastMood}
+              initialDuration={prefs.preferredDuration}
+              initialSoundscape={prefs.preferredSoundscape}
               voiceConsent={voiceConsent}
               favorites={favorites}
               onPlaySession={handlePlaySession}
               onSaveGeneratedSession={(s) =>
-                setCustomSessions((prev) => [s, ...prev.slice(0, 7)])
+                setCustomSessions((prev) => {
+                  const next = [s, ...prev.filter((item) => item.id !== s.id)].slice(0, 8);
+                  saveSavedRituals(next);
+                  return next;
+                })
               }
               onToggleFavorite={handleToggleFavorite}
               onUpdateVoiceConsent={(record) => {
@@ -364,8 +388,12 @@ export default function App() {
               onToggleFavorite={handleToggleFavorite}
               onOpenMembership={() => {
                 setActiveTab('profile');
-                showToast('此内容为 Plus 精选，可在「我的空间」免费模拟解锁');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('此内容为 Plus 精选，可在下方「免费模拟开启 Plus 体验」解锁');
+                window.setTimeout(() => {
+                  document
+                    .getElementById('membership-section')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 80);
               }}
             />
           )}
@@ -469,6 +497,7 @@ export default function App() {
       {/* Friend Feedback */}
       <FeedbackModal
         isOpen={showFeedback}
+        previousFeedbacks={feedbacks}
         onClose={() => setShowFeedback(false)}
         onSubmit={handleSaveFeedback}
       />

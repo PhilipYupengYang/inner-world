@@ -5,10 +5,12 @@ import {
   loadFavorites,
   loadHistory,
   loadPreferences,
+  loadSavedRituals,
   loadVoiceConsent,
   revokeVoiceConsent,
   saveFavorites,
   savePreferences,
+  saveSavedRituals,
   saveVoiceConsent,
 } from '../services/storage';
 
@@ -78,5 +80,33 @@ describe('storage service', () => {
     expect(cleared.status).toBe('idle');
     expect(cleared.consentedBiometricProcessing).toBe(false);
     expect(loadVoiceConsent().mode).toBe('none');
+  });
+
+  it('persists and clears saved AI rituals', () => {
+    saveSavedRituals([
+      {
+        id: 'ai-test-1',
+        title: '睡前测试仪式',
+        subtitle: '定制副标题',
+        category: '深度助眠',
+        durationMinutes: 5,
+        durationSeconds: 300,
+        soundscape: 'bamboo-rain',
+        image: './images/hero-morning-mist.jpg',
+        isPremium: false,
+        isAIGenerated: true,
+        tags: ['AI 定制原型'],
+        guideName: '心境 AI 编排原型',
+        closingQuote: '晚安。',
+        recommendedMoods: ['sleepless'],
+        scriptCues: [{ atSeconds: 0, label: '入静', text: '放松肩颈。' }],
+      },
+    ]);
+
+    expect(loadSavedRituals().length).toBe(1);
+    expect(loadSavedRituals()[0].id).toBe('ai-test-1');
+
+    clearAllLocalData();
+    expect(loadSavedRituals()).toEqual([]);
   });
 });

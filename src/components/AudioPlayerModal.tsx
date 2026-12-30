@@ -19,6 +19,7 @@ import {
 } from '../types/wellness';
 import { soundscapeEngine } from '../audio/soundscapeEngine';
 import { isSpeechSupported } from '../audio/voiceGuide';
+import { copyTextReliably } from '../utils/clipboard';
 
 interface AudioPlayerModalProps {
   session: RitualSession;
@@ -74,10 +75,20 @@ export function AudioPlayerModal({
   const [copiedQuote, setCopiedQuote] = useState(false);
   const speechOk = isSpeechSupported();
 
-  // Reset mixer drawer when switching sessions
+  // Reset quote feedback state when switching sessions
   useEffect(() => {
     setCopiedQuote(false);
   }, [session.id]);
+
+  // Escape key closes modal
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -86,18 +97,22 @@ export function AudioPlayerModal({
   }, 0);
   const activeCue = session.scriptCues[activeCueIdx];
 
-  const handleCopyQuote = () => {
+  const handleCopyQuote = async () => {
     const text = `「${session.closingQuote}」—— 心境 · Inner World《${session.title}》`;
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(text).then(() => {
-        setCopiedQuote(true);
-        window.setTimeout(() => setCopiedQuote(false), 2000);
-      });
+    const ok = await copyTextReliably(text);
+    if (ok) {
+      setCopiedQuote(true);
+      window.setTimeout(() => setCopiedQuote(false), 2000);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#161C1B] text-[#F1EDE4] flex flex-col overflow-y-auto animate-fade-up">
+    <div
+      className="fixed inset-0 z-50 bg-[#161C1B] text-[#F1EDE4] flex flex-col overflow-y-auto animate-fade-up"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`播放器：${session.title}`}
+    >
       {/* Subtle atmospheric background */}
       <img
         src={session.image}
@@ -333,6 +348,7 @@ export function AudioPlayerModal({
                     min={0}
                     max={1}
                     step={0.05}
+                    aria-label="自然底噪音量"
                     value={ambientVolume}
                     onChange={(e) => onChangeAmbientVolume(Number(e.target.value))}
                     className="w-full inner-slider"
@@ -350,6 +366,7 @@ export function AudioPlayerModal({
                       min={0}
                       max={1}
                       step={0.05}
+                      aria-label="铜钵提示音音量"
                       value={bowlVolume}
                       onChange={(e) => onChangeBowlVolume(Number(e.target.value))}
                       className="flex-1 inner-slider"

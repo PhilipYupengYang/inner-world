@@ -24,7 +24,7 @@ interface TodayViewProps {
   selectedMood: MoodKey | undefined;
   favorites: string[];
   notes: CoPresenceNote[];
-  onSelectMood: (mood: MoodKey) => void;
+  onSelectMood: (mood: MoodKey | undefined) => void;
   onPlaySession: (session: RitualSession) => void;
   onToggleFavorite: (id: string) => void;
   onJumpToStudio: (mood?: MoodKey) => void;
@@ -195,7 +195,7 @@ export function TodayView({
               <button
                 key={m.key}
                 type="button"
-                onClick={() => onSelectMood(m.key)}
+                onClick={() => onSelectMood(active ? undefined : m.key)}
                 className={`shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
                   active
                     ? 'bg-[#E4ECE7] border-[#3E5C4E]/40 text-[#1F2421] shadow-xs'
@@ -225,7 +225,7 @@ export function TodayView({
             alt={heroSession.title}
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#161C1B]/82 via-[#161C1B]/32 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#161C1B]/84 via-[#161C1B]/34 to-[#161C1B]/34" />
 
           <div className="relative p-6 text-[#F7F4EE] flex flex-col justify-between h-full">
             <div className="flex items-center justify-between">

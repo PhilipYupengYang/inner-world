@@ -21,7 +21,7 @@ export function MiniPlayerBar({
   const pct = Math.min(100, Math.round((elapsedSeconds / session.durationSeconds) * 100));
 
   return (
-    <div className="fixed bottom-[64px] lg:bottom-5 inset-x-3 lg:left-[280px] lg:right-6 z-25 pointer-events-none">
+    <div className="fixed bottom-[78px] lg:bottom-5 inset-x-3 lg:left-[280px] lg:right-6 z-25 pointer-events-none">
       <div className="max-w-xl mx-auto pointer-events-auto bg-[#161C1B]/95 backdrop-blur-md text-[#F1EDE4] rounded-2xl border border-[#F1EDE4]/12 shadow-xl overflow-hidden">
         <div className="h-[2px] bg-[#F1EDE4]/12">
           <div

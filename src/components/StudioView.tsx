@@ -15,6 +15,8 @@ import { VoiceStudio } from './VoiceStudio';
 
 interface StudioViewProps {
   initialMood?: MoodKey;
+  initialDuration?: 3 | 5 | 10;
+  initialSoundscape?: SoundscapePreset;
   voiceConsent: VoiceConsentRecord;
   favorites: string[];
   onPlaySession: (session: RitualSession) => void;
@@ -29,6 +31,8 @@ const STYLES: GuidanceStyle[] = ['诗意东方', '温和正念', '极简留白',
 
 export function StudioView({
   initialMood,
+  initialDuration = 5,
+  initialSoundscape = 'bamboo-rain',
   voiceConsent,
   favorites,
   onPlaySession,
@@ -40,9 +44,9 @@ export function StudioView({
   const [subTab, setSubTab] = useState<'ai' | 'voice'>('ai');
   const [mood, setMood] = useState<MoodKey>(initialMood ?? 'anxious');
   const [scene, setScene] = useState('睡前床头');
-  const [duration, setDuration] = useState<3 | 5 | 10>(5);
+  const [duration, setDuration] = useState<3 | 5 | 10>(initialDuration);
   const [style, setStyle] = useState<GuidanceStyle>('诗意东方');
-  const [soundscape, setSoundscape] = useState<SoundscapePreset>('bamboo-rain');
+  const [soundscape, setSoundscape] = useState<SoundscapePreset>(initialSoundscape);
   const [intention, setIntention] = useState('');
   const [usePersonalVoice, setUsePersonalVoice] = useState(
     voiceConsent.status === 'calibrated'
@@ -320,6 +324,9 @@ export function StudioView({
                     {generated.aiDisclosureLabel}
                   </span>
                   <div className="absolute bottom-3 left-4 right-4 text-[#F7F4EE]">
+                    <div className="text-[10px] text-[#F1EDE4]/80 mb-1">
+                      {generated.durationMinutes} 分钟 · {SOUNDSCAPE_LABELS[generated.soundscape].name}
+                    </div>
                     <h3 className="font-serif-editorial text-lg leading-snug">
                       {generated.title}
                     </h3>

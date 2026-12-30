@@ -2,6 +2,7 @@ import type {
   CoPresenceNote,
   FeedbackEntry,
   ListeningRecord,
+  RitualSession,
   UserPreferences,
   VoiceConsentRecord,
 } from '../types/wellness';
@@ -133,6 +134,14 @@ export function loadFeedbacks(): FeedbackEntry[] {
 
 export function saveFeedbacks(entries: FeedbackEntry[]): void {
   writeJson(KEYS.feedbacks, entries);
+}
+
+export function loadSavedRituals(): RitualSession[] {
+  return readJson<RitualSession[]>(KEYS.savedRituals, []);
+}
+
+export function saveSavedRituals(sessions: RitualSession[]): void {
+  writeJson(KEYS.savedRituals, sessions.slice(0, 8));
 }
 
 export function clearAllLocalData(): void {

@@ -232,7 +232,7 @@ export const CULTURAL_ESSAYS: CulturalEssay[] = [
     subtitle: '东方古人的时间感，不是被切割的刻度，而是缓慢消融的氛围',
     solarTerm: '冬藏 · 香道随笔',
     readMinutes: 3,
-    image: IMG_PATHS.teaIncense,
+    image: IMG_PATHS.lifestyleObjects,
     excerpt: '倒计时总让人想起“还剩多少”，而燃香让人看见“此刻正在缓缓展开”。',
     paragraphs: [
       '现代生活习惯把时间切成 15 分钟一场会议、3 分钟一条短视频。我们在精确的刻度里提高了效率，却也悄悄失去了感知“过渡”的能力。',
@@ -262,7 +262,7 @@ export const CULTURAL_ESSAYS: CulturalEssay[] = [
     subtitle: '不需要整套繁复茶具，一只顺手的杯子便足以开始',
     solarTerm: '冬夜 · 生活提案',
     readMinutes: 3,
-    image: IMG_PATHS.lifestyleObjects,
+    image: IMG_PATHS.teaIncense,
     excerpt: '仪式感不是表演给别人看的隆重，而是你在独处时依然愿意认真对待自己。',
     paragraphs: [
       '许多人觉得传统文化距离自己很远，仿佛必须精通典籍或拥有一整间茶室。其实，冬夜睡前烧一壶热水、捧着杯子安静听两分钟水汽轻响，就是最纯粹的东方静心。',
